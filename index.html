@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>GOV-BUNKER and GRID CONQUEST</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:dark;--c:#00f0ff}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:clamp(15px,1.2vw,22px)/1.4 Inter,sans-serif;color:#eaf2ff;min-height:100vh;padding:1em 1em 3em;background:#050814 linear-gradient(#00f0ff0d 1px,transparent 1px) 0 0/100% 40px}
+h1,h2,h3,button,.n{font-family:'Space Grotesk',sans-serif}
+svg{vertical-align:middle}
+button,input,textarea{font:inherit;color:inherit;background:#111a33;border:2px solid var(--c);border-radius:14px;padding:.7em 1em}
+button{font-weight:700;cursor:pointer;box-shadow:0 0 18px -5px var(--c);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.94)}button:disabled{opacity:.35}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin:.8em 0}
+.p{background:#0d1530d9;border:2px solid var(--c);border-radius:18px;padding:.8em;box-shadow:0 0 24px -8px var(--c);min-width:0;overflow-wrap:anywhere}
+.n{font-size:2.3em;font-weight:700;color:var(--c)}
+.bar{height:8px;background:#ffffff18;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}
+.mid{text-align:center}
+.lob{display:grid;grid-template-columns:2fr 1fr;gap:1em}
+#qr{background:#fff;padding:12px;width:fit-content;margin:auto;border-radius:12px}#qr img,#qr canvas{max-width:min(100%,36vh)}
+.col{height:42vh;position:relative;overflow:hidden}
+.fill{position:absolute;bottom:0;left:25%;right:25%;height:2%;background:repeating-linear-gradient(0deg,var(--c) 0 14px,#fff 16px,var(--c) 18px 30px);box-shadow:0 0 40px var(--c);transition:height .25s;animation:surge .5s linear infinite}
+@keyframes surge{to{background-position:0 -30px}}
+.doc{background:#e9e4d4;color:#151515;max-width:46em;margin:auto;padding:1.2em;border-radius:6px;position:relative;min-height:19em;display:grid;grid-template-columns:9em 1fr;gap:1em}
+.alert{background:#b00020;color:#fff;padding:.5em;font-weight:700}
+.stamp{position:absolute;border:6px double;border-radius:10px;padding:.2em .6em;font:700 1.6em 'Space Grotesk';background:#fff6;animation:slam .35s cubic-bezier(.2,2,.4,1) both}
+@keyframes slam{from{transform:scale(4) rotate(-30deg);opacity:0}}
+.portal{text-align:center;height:14em}.portal svg{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tick{background:#c1002b;overflow:hidden;white-space:nowrap;font-weight:700}.tick span{display:inline-block;padding-left:100%;animation:run 14s linear infinite}
+@keyframes run{to{transform:translateX(-100%)}}
+.dot{position:fixed;width:12px;height:12px;border-radius:50%;pointer-events:none;z-index:9;box-shadow:0 0 12px currentColor;background:currentColor}
+.pad{width:min(78vw,340px);height:min(78vw,340px);border-radius:50%;font-size:2em;border-width:10px;background:radial-gradient(#00f0ff55,#0d1530 70%);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 60px var(--c)}}
+.wide{display:block;width:100%;margin:.6em 0;min-height:4em}
+.round{width:9.5em;height:9.5em;border-radius:50%;border-width:8px}
+.glitch{animation:gl .15s steps(2) 10;filter:drop-shadow(5px 0 red)}
+@keyframes gl{50%{transform:translateX(9px) skewX(5deg)}}
+#net{position:fixed;left:0;right:0;bottom:0;background:#0b1124;padding:.5em 1em;font-size:.8em}
+@media(max-width:700px){.lob{grid-template-columns:1fr}.row{gap:.4em}.doc{grid-template-columns:1fr}}
+.brief{border:3px solid #ffe600;background:#2a2500;color:#fff;border-radius:14px;padding:.8em;margin:.7em 0;font-weight:600}
+#alarm{position:fixed;top:0;left:0;right:0;z-index:20;background:#d0002f;padding:1em;text-align:center;font:700 1.5em 'Space Grotesk';animation:flash .5s steps(2) infinite}
+#alarm[hidden]{display:none}#alarm button{font-size:.6em}
+@keyframes flash{50%{background:#5c0014}}
+#lock{position:fixed;inset:0;z-index:30;background:#b00020;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2em}
+body.phone,body.phone *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.phone input,body.phone textarea{user-select:text;-webkit-user-select:text}
+#lock.cap{background:#000}
+.card{border:3px solid var(--c);border-radius:16px;padding:.8em;margin:.5em auto;max-width:15em;min-height:11em;text-align:center;background:linear-gradient(160deg,#1b2850,#0a1022);box-shadow:0 0 22px -6px var(--c);animation:slam .4s both}
+.card h3,.card b,.card small{display:block;margin:.2em}
+.exiled{filter:grayscale(1) brightness(.6);--c:#ff2a4d!important}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:42em;margin:auto}
+.tile{aspect-ratio:1;border:2px solid var(--c);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;min-width:0;background:#0d1530}
+.hid span{visibility:hidden}.flip{animation:flip .6s}
+@keyframes flip{from{transform:rotateY(90deg)}}
+.beam{position:fixed;top:0;width:6px;transform-origin:top;box-shadow:0 0 22px 5px currentColor;pointer-events:none;z-index:8}
+</style>
+<script id="mq" async src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+</head>
+<body>
+<div id="join" style="display:block">
+<h2>Join the game</h2>
+<p>Fair play: leaving this tab during a round costs your team 100 points.</p>
+<input id="nm" maxlength="14" placeholder="Nickname" autocomplete="off" style="width:100%">
+<button class="wide" style="--c:#00f0ff" data-join="0">Join TEAM ALPHA: EXECUTIVE</button>
+<button class="wide" style="--c:#b829ea" data-join="1">Join TEAM BETA: LEGISLATIVE</button>
+<button class="wide" style="--c:#ffb703" data-join="2">Join TEAM GAMMA: CONTROL</button>
+</div>
+<div id="app"></div><div id="net">Connecting...</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const C=['#00f0ff','#b829ea','#ffb703'],T=['ALPHA: EXECUTIVE','BETA: LEGISLATIVE','GAMMA: CONTROL'];
+const P={shield:'M12 2l8 4v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',cut:'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.500 7.500L20 18M8.500 16.500L20 6',cup:'M7 3h10v5a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5m10-5h4c0 4-2 5-4 5m-5 3v5m-4 3h8'};
+const ic=(n,s=28,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
+/* audio */
+let ac;
+function tone(f,d=.12,type='triangle',at=0,v=.12,end){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(end)o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={thrust:()=>tone(70,.2,'sawtooth',0,.08,220),thud:()=>{tone(130,.3,'sine',0,.6,35);tone(60,.15,'square',0,.2)},chime:n=>{tone(500+n*60,.1);tone(750+n*90,.15,'sine',.07)},snip:()=>{tone(3000,.04,'square');tone(1800,.05,'square',.06)},tick:()=>tone(900,.05,'square'),boom:()=>tone(200,1,'sawtooth',0,.4,20),fan:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i<3?.2:.8,'square',i*.15,.08))};
+addEventListener('pointerdown',()=>{if(ac)ac.resume();else tone(1,.01,'sine',0,.001)},{once:true});
+
+function relay(sub,onMsg,onUp){const up=new Set(),cs=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'].map(u=>mqtt.connect(u,{reconnectPeriod:3000,connectTimeout:8000}));
+cs.forEach(c=>{c.on('connect',()=>c.subscribe(sub,{qos:1},e=>{if(!e){up.add(c);onUp(up.size)}}));c.on('close',()=>{up.delete(c);onUp(up.size)});c.on('error',()=>{});c.on('message',(t,b)=>{try{onMsg(JSON.parse(b))}catch(e){console.error(e)}})});
+return(t,m)=>cs.forEach(c=>c.connected&&c.publish(t,JSON.stringify(m),{qos:1}))}
+
+Object.assign(P,{alert:'M12 3L2 21h20zM12 10v5m0 3v.01',coin:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M9 10h5M9 14h5',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',chip:'M7 7h10v10H7zM9 3v4m6-4v4M9 17v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4',none:'M7 12h10'});
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const siren=()=>{for(let i=0;i<6;i++)tone(i%2?1200:600,.3,'sawtooth',i*.28,.22,i%2?600:1200)};
+const KINDS=[['SKILL','shield','#35ff8a'],['RESOURCE','bolt','#4da3ff'],['DARK SECRET','alert','#ff2a4d']];
+/* [name, category, effect, value] */
+const DECK=[['Cybersecurity Architect',0,'+300 Defense',300],['Crisis Negotiator',0,'+280 Diplomacy',280],['Field Surgeon',0,'+260 Health',260],['Grid Engineer',0,'+240 Energy',240],['Logistics Chief',0,'+220 Supply',220],['Emergency Reserve Fund',1,'+250 Budget',250],['Backup Data Center',1,'+230 Continuity',230],['Fuel Depot',1,'+210 Energy',210],['Rescue Fleet',1,'+190 Mobility',190],['Food Stockpile',1,'+170 Supply',170],['Secret Offshore Account',2,'-200 Trust',-200],['Panics During Live Broadcasts',2,'-150 Calm',-150],['Lost the Master Password',2,'-180 Security',-180],['Hired Own Cousin',2,'-220 Integrity',-220],['Sleeps Through Briefings',2,'-120 Focus',-120],['Forged the Last Report',2,'-250 Trust',-250]];
+const CRISES=['Nationwide blackout','Spring flood in the river districts','Cyberattack on state registries','Epidemic outbreak','Fuel supply collapse'];
+/* tile types: empty, budget, audit, digital, trap */
+const TILE=[['Empty sector','none','#667',0],['State Budget Surge','coin','#35ff8a',500],['Audit Raid','eye','#ffb703',0],['Digital Infrastructure','chip','#00f0ff',300],['Corruption Trap','alert','#ff2a4d',-200]];
+const coord=i=>'ABCDEF'[i%6]+(Math.floor(i/6)+1);
+const brief=r=>`<div class="brief"><b>HOW TO PLAY</b><br>${r<5?'A national crisis has hit! Your team gets secret dossier cards. Choose 1 to reveal, then vote which rival team is exiled from the Crisis Bunker. Survivors earn 400, the exiled team loses 150. A tied vote exiles the weakest revealed card.':'Tap a coordinate on the 6x6 State Resource Grid and lock your target. Your team fires at its most chosen tile. Budget Hubs +500, Digital +300, Audit steals 250 from the leading rival, Corruption Trap -200.'}</div>`;
+const card=c=>c?`<div class="card" style="--c:${KINDS[c[1]][2]}">${ic(KINDS[c[1]][1],60,KINDS[c[1]][2])}<small>${KINDS[c[1]][0]}</small><h3>${c[0]}</h3><b>${c[2]}</b></div>`:'<div class="card">'+ic('shield',60)+'<h3>Sealed dossier</h3></div>';
+/* most frequent value, first one wins a tie */
+const top=a=>{const n={};a.forEach(v=>n[v]=(n[v]||0)+1);return a.length?a.reduce((b,v)=>n[v]>n[b]?v:b):null};
+const room=new URLSearchParams(location.search).get('room');
+const load=urls=>new Promise(done=>{const next=i=>{if(i>=urls.length)return done(false);const e=document.createElement('script');let moved=false;const fail=()=>{if(!moved){moved=true;next(i+1)}};const t=setTimeout(fail,i<urls.length-1?3000:20000);e.onload=()=>{clearTimeout(t);done(true)};e.onerror=()=>{clearTimeout(t);fail()};e.src=urls[i];document.head.appendChild(e)};next(0)});
+const MQ=new Promise(done=>{if(window.mqtt)return done(true);let tried=false;const backup=()=>{if(window.mqtt)return done(true);if(tried)return;tried=true;load(['https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js']).then(done)};const e=$('#mq');e.onload=backup;e.onerror=backup;setTimeout(backup,4000)});
+load(['https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js']);
+const noLib='Network library could not load. Check the signal and reload.';
+if(room)phone(room.toUpperCase());else $('#join').style.display='none',Promise.all([MQ,load(['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'])]).then(([ok])=>ok?host():$('#net').textContent=noLib);
+
+function host(){
+const id=(Math.random().toString(36).slice(2)+'00000').slice(0,5).toUpperCase(),base='bsu-gov-bunker/'+id,L=new Map(),url=location.origin+location.pathname+'?room='+id,seen=new Set();
+let phase='lobby',r=0,sub=0,end=0,sec=0,n=Date.now(),ans={},score=[0,0,0],shown=[0,0,0],hands=[],played=[],res,hide;
+const map=[...Array(5).fill(1),...Array(5).fill(2),...Array(6).fill(3),...Array(6).fill(4),...Array(14).fill(0)].sort(()=>Math.random()-.5),open=new Set();
+const alarm=document.body.appendChild(document.createElement('div'));alarm.id='alarm';alarm.hidden=true;
+const mem=t=>[...L.values()].filter(p=>p.team==t&&(p.on||ans[p.id]!=null)),picks=t=>mem(t).map(p=>ans[p.id]).filter(v=>v!=null);
+const left=()=>Math.max(0,Math.ceil((end-Date.now())/1000));
+const pub=relay(base+'/h',msg,u=>$('#net').textContent=u?'Online and ready for phones. Room '+id:'No relay connection. Retrying');
+function send(p){if(p.bot)return;pub(base+'/p/'+p.id,{n:++n,phase,r,sub,name:p.name,team:p.team,score:score[p.team],left:left(),done:ans[p.id]!=null,hand:hands[p.team]||[],open:[...open],delta:res?res[p.team].d:0})}
+const all=()=>L.forEach(send);
+function msg(m){let p=L.get(m.pid);
+ if(m.t=='join'){if(!p){if(!C[m.team]||typeof m.pid!='string'||!/^\w+$/.test(m.pid))return;p={id:m.pid,name:String(m.name).slice(0,14),team:m.team};L.set(p.id,p);tone(700)}p.on=true;p.at=Date.now();send(p);live()}
+ if(!p)return;
+ if(m.t=='CHEAT_ALERT'&&!seen.has(m.c)){seen.add(m.c);const t=p.team;score[t]-=100;siren();
+  alarm.innerHTML=`${ic('alert',40)} VIOLATION: ${esc(p.name)} (${T[t]}) ${m.kind=='capture'?'ATTEMPTED SCREEN CAPTURE':'LEFT THE GAME TAB'}! -100 PTS <button id="undo">Undo (false alarm)</button>`;alarm.hidden=false;
+  $('#undo').onclick=()=>{score[t]+=100;alarm.hidden=true;all()};clearTimeout(hide);hide=setTimeout(()=>alarm.hidden=true,10000);send(p)}
+ if(m.t=='a'&&phase=='play'&&m.k==r+'.'+sub&&ans[p.id]==null){const v=m.v,ok=r>4?Number.isInteger(v)&&v>=0&&v<36&&!open.has(v):sub?C[v]&&v!=p.team:hands[p.team].includes(v);
+  if(ok){ans[p.id]=v;tone(880,.15);send(p);live();check()}}}
+function check(){const a=[...L.values()].filter(p=>p.on);if(a.length&&a.every(p=>ans[p.id]!=null))step()}
+function start(){res=null;sub=0;played=[];const d=DECK.map((_,i)=>i).sort(()=>Math.random()-.5);hands=r<5?[0,1,2].map(t=>d.slice(t*3,t*3+3)):[];play()}
+function play(){phase='play';ans={};end=Date.now()+(sub?45:120)*1000;draw();all();L.forEach(p=>p.bot&&bot(p))}
+function bot(p){const k=r+'.'+sub;setTimeout(()=>{if(phase!='play'||k!=r+'.'+sub)return;const x=Math.random(),free=[...Array(36).keys()].filter(i=>!open.has(i));
+ msg({t:'a',pid:p.id,k,v:r>4?free[Math.floor(x*free.length)]:sub?(p.team+1+Math.floor(x*2))%3:hands[p.team][Math.floor(x*3)]})},2000+Math.random()*4000)}
+function step(){if(phase!='play')return;
+ if(r<5&&!sub){played=[0,1,2].map(t=>top(picks(t))??hands[t][0]);sub=1;sfx.fan();return play()}
+ if(r<5){const votes=[0,0,0];Object.values(ans).forEach(v=>votes[v]++);
+  const out=[0,1,2].sort((a,b)=>votes[b]-votes[a]||DECK[played[a]][3]-DECK[played[b]][3])[0];
+  res=[0,1,2].map(t=>({d:t==out?-150:400,out:t==out,note:votes[t]+' exile votes'}));res.forEach((x,t)=>score[t]+=x.d)}
+ else{const tg=[0,1,2].map(t=>top(picks(t)));
+  res=tg.map(i=>({i,d:i==null?0:TILE[map[i]][3],note:i==null?'No target':coord(i)+': '+TILE[map[i]][0]}));res.forEach((x,t)=>score[t]+=x.d);
+  tg.forEach((i,t)=>{if(i==null||map[i]!=2)return;const v=[0,1,2].filter(o=>o!=t).sort((a,b)=>score[b]-score[a])[0];score[t]+=250;score[v]-=250;res[t].d+=250;res[v].d-=250;res[t].note+=' on '+T[v].split(':')[0]});
+  tg.forEach(i=>i!=null&&open.add(i))}
+ phase='reveal';draw();all();if(r<5){sfx.boom();window.confetti?.({particleCount:120})}else beams()}
+function beams(){res.forEach((x,t)=>{if(x.i==null)return;const el=$('#z'+x.i);el.classList.add('hid');setTimeout(()=>{if(!el.isConnected)return;const b=el.getBoundingClientRect(),d=document.body.appendChild(document.createElement('i'));d.className='beam';d.style.cssText=`left:${b.x+b.width/2+(t-1)*8}px;height:${b.y+b.height/2}px;background:${C[t]};color:${C[t]}`;tone(1400,.35,'sawtooth',0,.12,100);
+ d.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],250).onfinish=()=>{d.remove();el.classList.remove('hid');el.classList.add('flip');burst(el,C[t],24);map[x.i]==4?sfx.thud():sfx.chime(t*2)}},300+t*600)})}
+const grid=()=>'<div class="grid">'+map.map((v,i)=>{const o=open.has(i),q=TILE[v];return`<div class="tile" id="z${i}" style="--c:${o?q[2]:'#2b4a7a'}"><small>${coord(i)}</small><span>${o?ic(q[1],36,q[2]):''}</span></div>`}).join('')+'</div>';
+function stage(){if(r>4)return grid();
+ return`<h2 class="mid">Crisis: ${CRISES[r]}</h2><h3 class="mid">The Bunker Table</h3><div class="row">${[0,1,2].map(t=>`<div class="p mid ${res?.[t].out?'exiled':''}" style="--c:${C[t]}"><b>${T[t]}</b>${card(sub?DECK[played[t]]:null)}${res?`<h2>${res[t].out?'EXILED':'SURVIVED'}</h2>`:''}</div>`).join('')}</div>`}
+function draw(){const hud='<div class="row">'+T.map((t,i)=>`<div class="p" style="--c:${C[i]}"><h3>${ic('shield',20,C[i])} TEAM ${t}</h3><span class="n" id="s${i}">${shown[i]}</span> <small id="c${i}"></small></div>`).join('')+'</div>';
+ if(phase=='lobby'){app.innerHTML=`<h1>GOV-BUNKER &amp; GRID CONQUEST</h1><p>School of Business, Belarusian State University — Public Administration. Five rounds of Crisis Cabinet Bunker, then five of Ministry Sector Conquest.</p><div class="brief">${ic('shield',26)} <b>ANTI-CHEAT &amp; FAIR PLAY PROTOCOL</b><br>Copying is blocked on phones. Leaving the game tab or a detected screenshot key during a round locks the phone, raises a siren and costs 100 points.</div><div class="lob"><div><div class="row">${T.map((t,i)=>`<div class="p mid" style="--c:${C[i]}">${ic('shield',50,C[i])}<h3>TEAM ${t}</h3><div id="l${i}"></div></div>`).join('')}</div><button id="go" disabled>Start game</button> <button id="solo">Quick Solo Test (Simulate 3 Teams)</button></div><div class="p mid"><div id="qr"></div><div class="n">${id}</div><small>${esc(url)}</small><p>${location.protocol=='file:'?'Upload this file to GitHub Pages so phones can open it.':'Scan to play. Nothing to install.'}</p></div></div>`;
+  window.QRCode&&new QRCode($('#qr'),{text:url,width:340,height:340});$('#go').onclick=start;$('#solo').onclick=()=>{T.forEach((t,i)=>L.set('bot'+i,{id:'bot'+i,name:'Bot '+(i+1),team:i,on:true,bot:true}));start()}}
+ else if(phase=='final'){const o=[0,1,2].sort((a,b)=>score[b]-score[a]);app.innerHTML=`<h1 class="mid">Final Podium</h1><div class="row" style="align-items:end">${[o[1],o[0],o[2]].map(i=>{const k=score.filter(s=>s>score[i]).length;return`<div class="p mid" style="--c:${C[i]};height:${55-k*11}vh">${ic('cup',80,C[i])}<h2>TEAM ${T[i]}</h2><div class="n">${score[i]}</div><h2>Place ${k+1}</h2></div>`}).join('')}</div><button onclick="location.reload()">New game</button>`}
+ else{app.innerHTML=hud+`<h2>Round ${r+1}/10: ${r<5?'Crisis Cabinet Bunker'+(sub?' (exile vote)':''):'Ministry Sector Conquest'} <span class="n" id="tm" style="float:right">${phase=='play'?mmss(left()):''}</span></h2>${brief(r)}${stage()}${res?'<div class="row">'+res.map((x,i)=>`<div class="p mid" style="--c:${C[i]}"><div class="n">${x.d>0?'+':''}${x.d}</div>${x.note}</div>`).join('')+'</div>':''}<p class="mid"><button id="go">Reveal / Next Step</button></p>`;
+  $('#go').onclick=phase=='play'?step:()=>{if(r<9){r++;start()}else{phase='final';draw();all();sfx.fan();window.confetti?.({particleCount:300,spread:160})}}}
+ live()}
+function live(){[0,1,2].forEach(t=>{const m=mem(t);if($('#l'+t))$('#l'+t).innerHTML=m.map(p=>`<p>${esc(p.name)}</p>`).join('');if($('#c'+t))$('#c'+t).textContent=phase=='play'?picks(t).length+'/'+m.length+' locked':m.length+' players'});
+ if(phase=='lobby'&&$('#go')){$('#go').disabled=!L.size;$('#solo').disabled=L.size>0}}
+setInterval(()=>{L.forEach(p=>{if(!p.bot&&Date.now()-p.at>15000)p.on=false});
+ shown=shown.map((v,i)=>Math.abs(score[i]-v)<5?score[i]:Math.round(v+(score[i]-v)*.25));shown.forEach((v,i)=>$('#s'+i)&&($('#s'+i).textContent=v));
+ if(phase!='play')return;const s=left();if($('#tm'))$('#tm').textContent=mmss(s);if(s!=sec){sec=s;if(s&&s<=5)sfx.tick()}if(!s)step();else{live();check()}},100);
+addEventListener('beforeunload',e=>{if(phase=='play'||phase=='reveal')e.preventDefault()});draw()}
+
+function phone(room){
+const base='bsu-gov-bunker/'+room,rid=()=>Math.random().toString(36).slice(2);let pid,me;
+try{pid=sessionStorage.pid;me=JSON.parse(sessionStorage['me'+room]||'null')}catch(e){}
+if(!pid){pid=rid();try{sessionStorage.pid=pid}catch(e){}}
+let S,last=0,k='',mine=null,end=0,pub=()=>{},cheats=[],locked=0;
+const out=()=>{if(!me)return;pub(base+'/h',{t:'join',pid,...me});cheats.forEach(c=>pub(base+'/h',c));if(mine)pub(base+'/h',mine)};
+const waiting=()=>app.innerHTML='<h2>Join saved</h2><p>It sends as soon as you are connected. Watch the big screen.</p>';
+MQ.then(ok=>{if(!ok)return $('#net').textContent=noLib;pub=relay(base+'/p/'+pid,m=>{if(m.n<=last)return;last=m.n;S=m;end=Date.now()+m.left*1000;view()},u=>{$('#net').textContent=u?'Connected to room '+room:'Connecting...';if(u)out()})});
+setInterval(out,3000);
+setInterval(()=>{if($('#tm')&&S?.phase=='play')$('#tm').textContent=mmss(Math.max(0,Math.ceil((end-Date.now())/1000)))},250);
+document.body.classList.add('phone');
+['contextmenu','copy','cut','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(ev=='selectstart'&&e.target.closest?.('input,textarea'))return;e.preventDefault()}));
+function caught(kind){if(!me||S?.phase!='play'||Date.now()<locked)return;locked=Date.now()+7000;
+ cheats.push({t:'CHEAT_ALERT',pid,c:rid(),kind});out();siren();navigator.vibrate?.([200,100,200]);document.activeElement?.blur?.();
+ const d=document.body.appendChild(document.createElement('div'));d.id='lock';if(kind=='capture')d.className='cap';
+ d.innerHTML=ic('alert',90)+'<h2>'+'SECURITY VIOLATION: TERMINAL LOCKED'+'</h2>';setTimeout(()=>d.remove(),7000)}
+/* a blur that returns within 0.8s is treated as a capture, a longer one as leaving the game */
+let wait;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(wait);wait=0;caught('tab')}else out()});
+addEventListener('blur',()=>{if(S?.phase!='play'||wait)return;wait=setTimeout(()=>{wait=0;caught('tab')},800)});
+addEventListener('focus',()=>{if(wait){clearTimeout(wait);wait=0;caught('capture')}});
+const shot=e=>{if(e.key=='PrintScreen'||(e.metaKey&&e.shiftKey&&['Digit3','Digit4','Digit5','KeyS'].includes(e.code))){clearTimeout(wait);wait=0;caught('capture')}};
+addEventListener('keydown',shot);addEventListener('keyup',shot);
+
+function form(){$('#join').style.display='block'}
+$$('[data-join]').forEach(b=>b.onclick=()=>{const name=$('#nm').value.trim();if(!name){$('#nm').placeholder='Type a nickname first';return $('#nm').focus()}me={name,team:+b.dataset.join};try{sessionStorage['me'+room]=JSON.stringify(me)}catch(e){}$('#join').style.display='none';waiting();out()});
+function lock(v){mine={t:'a',pid,k:S.r+'.'+S.sub,v};$('#pad').innerHTML='<h2>Sending your answer</h2>';sfx.chime(2);navigator.vibrate?.(40);out()}
+
+if(me){$('#join').style.display='none';waiting()}else form();
+function view(){const nk=[S.phase,S.r,S.sub,S.done].join();if(S.done)mine=null;if(nk==k){const e=$('#sc');if(e)e.textContent=S.score;return}k=nk;mine=null;
+ document.documentElement.style.setProperty('--c',C[S.team]);
+ app.innerHTML=`<div class="p"><b>${esc(S.name)} &middot; TEAM ${T[S.team]}</b><br><span class="n" id="sc">${S.score}</span> <span class="n" id="tm" style="float:right"></span></div>${S.phase=='play'?brief(S.r):''}<div id="pad" class="mid"></div>`;
+ const say=h=>$('#pad').innerHTML=h;
+ if(S.phase=='lobby')return say('<h2>You are in. Watch the big screen.</h2>');
+ if(S.phase=='reveal'){navigator.vibrate?.(80);return say(`<h2>Your team this round</h2><div class="n">${S.delta}</div>`)}
+ if(S.phase=='final'){window.confetti?.();return say(ic('cup',110)+'<h2>Game over. See the podium.</h2>')}
+ if(S.done)return say('<h2>Locked in. Stay on this screen.</h2>');
+ if(S.r<5&&!S.sub){say('<h3>Reveal one card</h3>'+S.hand.map(i=>`<button class="wide" data-v="${i}" style="border:0;padding:0;background:none">${card(DECK[i])}</button>`).join(''))}
+ else if(S.r<5){say('<h3>Exile one rival team</h3>'+[0,1,2].filter(t=>t!=S.team).map(t=>`<button class="wide" data-v="${t}" style="--c:${C[t]}">EXILE TEAM ${T[t]}</button>`).join(''))}
+ else{let sel=null;say('<div class="grid">'+Array.from({length:36},(_,i)=>`<button class="tile" data-z="${i}" ${S.open.includes(i)?'disabled':''}>${coord(i)}</button>`).join('')+'</div><button class="wide" id="ok" disabled>LOCK TARGET</button>');
+  $$('[data-z]').forEach(b=>b.onclick=()=>{sel=+b.dataset.z;$$('[data-z]').forEach(x=>x.style.background=x==b?C[S.team]+'88':'');sfx.tick();$('#ok').disabled=false;$('#ok').textContent='LOCK TARGET '+coord(sel)});$('#ok').onclick=()=>lock(sel)}
+ $$('[data-v]').forEach(b=>b.onclick=()=>lock(+b.dataset.v))}
+}
+});
+</script>
+</body>
+</html>
